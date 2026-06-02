@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<!-- saved from url=(0047)file:///Users/josechavez/Downloads/index_1.html -->
+<html lang="en" style="--accent: #D9FB3A; --ar: 1080/1350; --ph: 1350px;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEO Hook Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./GEO Hook Template_files/css2" rel="stylesheet">
+<script src="./GEO Hook Template_files/html2canvas.min.js"></script>
+<style>
+  :root{
+    --accent:#D9FB3A;
+    --ink:#0B0B0C;
+    --panel:#16161A;
+    --panel2:#1F1F25;
+    --line:#2C2C34;
+    --text:#EDEDEF;
+    --muted:#8A8A95;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Archivo',sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(217,251,58,.07), transparent 60%),
+      var(--ink);
+    color:var(--text);
+    min-height:100vh;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:28px}
+  .kick{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:34px;font-weight:900;letter-spacing:-.02em;margin-top:8px;line-height:1.02}
+  .sub{color:var(--muted);font-size:15px;margin-top:10px;max-width:620px;line-height:1.5}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin-top:30px;align-items:start}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+  .leftcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .under{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:600px){.under{grid-template-columns:1fr}}
+
+  /* ---- STAGE ---- */
+  .stage{
+    position:relative;width:100%;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel);
+    aspect-ratio:var(--ar,1080/1350);display:flex;align-items:center;justify-content:center;
+    transition:aspect-ratio .2s ease;
+  }
+  .scaler{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+
+  /* the REAL poster, fixed pixel size, scaled to fit */
+  .poster{
+    width:1080px;height:var(--ph,1350px);position:relative;flex:none;
+    background:#222;overflow:hidden;transform-origin:center center;
+    font-family:'Archivo',sans-serif;
+  }
+  .poster img.photo{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    transform:translate(var(--img-tx,0px),var(--img-ty,0px)) scale(var(--img-scale,1));
+    transform-origin:center center;
+  }
+  .poster .placeholder{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:18px;color:#6f6f78;
+    background:repeating-linear-gradient(45deg,#23232a,#23232a 28px,#1d1d23 28px,#1d1d23 56px);
+  }
+  .placeholder svg{width:90px;height:90px;opacity:.5}
+  .placeholder span{font-family:'Space Mono',monospace;font-size:24px;letter-spacing:.1em}
+
+  /* dim overlay — fades photo to a backdrop so the hook dominates */
+  .dim{position:absolute;inset:0;pointer-events:none;background:#0B0B0C;opacity:var(--dim,0)}
+  /* scrim — background set per layout */
+  .scrim{position:absolute;inset:0;pointer-events:none}
+  .lay-top    .scrim{background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.48) 42%,rgba(0,0,0,0) 76%)}
+  .lay-bottom .scrim{background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.52) 44%,rgba(0,0,0,0) 78%)}
+  .lay-middle .scrim{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.42) 26%,rgba(0,0,0,.72) 50%,rgba(0,0,0,.42) 74%,rgba(0,0,0,0) 100%)}
+  .lay-left   .scrim{background:linear-gradient(90deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.62) 42%,rgba(0,0,0,0) 82%)}
+  .lay-right  .scrim{background:linear-gradient(270deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.62) 42%,rgba(0,0,0,0) 82%)}
+
+  /* text zone — position set per layout */
+  .zone{position:absolute;padding:70px;display:flex;flex-direction:column;gap:22px}
+  .lay-top    .zone{top:0;left:0;right:0}
+  .lay-bottom .zone{bottom:0;left:0;right:0}
+  .lay-middle .zone{top:50%;left:0;right:0;transform:translateY(-50%)}
+  .lay-left   .zone{top:0;bottom:0;left:0;width:62%;justify-content:center}
+  .lay-right  .zone{top:0;bottom:0;right:0;width:62%;justify-content:center;align-items:flex-end;text-align:right}
+
+  .accentbar{width:84px;height:10px;background:var(--accent);border-radius:2px}
+  .p-kick{font-family:'Space Mono',monospace;font-weight:700;font-size:var(--kick-size,30px);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .p-hook{font-weight:900;font-size:var(--hook-size,104px);line-height:.96;letter-spacing:-.025em;color:#fff;text-wrap:balance}
+  .p-hook .hl{color:var(--accent)}
+  /* zone is draggable in the editor */
+  .zone{cursor:move;touch-action:none}
+  .stage:not(.dragging) .zone:hover{outline:2px dashed rgba(255,255,255,.4);outline-offset:10px;border-radius:4px}
+  .stage.dragging{cursor:grabbing;user-select:none}
+
+  /* handle — placed clear of the text zone per layout */
+  .handle{position:absolute;font-family:'Space Mono',monospace;font-weight:700;font-size:30px;letter-spacing:.04em;color:#fff;opacity:.92;display:flex;align-items:center;gap:14px;cursor:move;touch-action:none}
+  .stage:not(.dragging) .handle:hover{outline:2px dashed rgba(255,255,255,.4);outline-offset:8px;border-radius:4px}
+  .handle .dot{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+  .lay-top    .handle{left:70px;bottom:60px}
+  .lay-middle .handle{left:70px;bottom:60px}
+  .lay-bottom .handle{left:70px;top:60px}
+  .lay-left   .handle{right:70px;bottom:60px}
+  .lay-right  .handle{left:70px;bottom:60px}
+
+  /* ---- CONTROLS ---- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .panel + .panel{margin-top:18px}
+  .panel h2{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:16px;font-weight:700}
+  label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;letter-spacing:.04em;text-transform:uppercase}
+  label:first-of-type{margin-top:0}
+  input[type=text],textarea,select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:11px 12px;font-family:'Archivo',sans-serif;font-size:14px;resize:none;
+  }
+  textarea{min-height:74px;line-height:1.25}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+  .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;cursor:pointer;
+    border:none;border-radius:10px;padding:13px;font-family:'Archivo',sans-serif;font-weight:800;font-size:14px;
+    letter-spacing:.02em;transition:transform .08s ease,filter .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);color:#0B0B0C}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;background:none;border:none;color:var(--muted);padding:11px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .seg button.on{background:var(--accent);color:#0B0B0C;font-weight:700}
+  .seg5 button{padding:11px 4px;letter-spacing:.04em;font-size:11px}
+  input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px;cursor:pointer}
+  .rowlbl{display:flex;justify-content:space-between;align-items:baseline}
+  .rowlbl .v{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent)}
+  /* icon library grid in the control panel */
+  .iconlib{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .iconlib button{aspect-ratio:1;background:var(--panel2);border:1px solid var(--line);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px;color:var(--text)}
+  .iconlib button:hover{border-color:var(--accent);color:var(--accent)}
+  .iconlib button svg{width:100%;height:100%}
+  /* icons placed on the poster */
+  .ico{position:absolute;cursor:move;touch-action:none;display:block}
+  .ico svg{width:100%;height:100%;display:block}
+  .ico.sel{outline:2px dashed rgba(255,255,255,.6);outline-offset:6px;border-radius:4px}
+  .stage.dragging .ico.sel{outline:none}
+  .ico .rh{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--accent);border:2px solid #0B0B0C;cursor:nwse-resize;display:none}
+  .ico.sel .rh{display:block}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{width:34px;height:34px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+  .sw.on{border-color:#fff}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .nav .count{font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:.1em}
+  .navbtn{width:42px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:18px}
+  .navbtn:hover{border-color:var(--accent)}
+  .tipbar{margin-top:22px;font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+  .upload-zone{border:1.5px dashed var(--line);border-radius:11px;padding:18px;text-align:center;cursor:pointer;transition:border-color .15s}
+  .upload-zone:hover{border-color:var(--accent)}
+  .upload-zone span{font-size:13px;color:var(--muted)}
+  #file{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kick">GEO Series · Hook Template</div>
+    <h1>Drop in a photo. Pick a hook. Export.</h1>
+    <p class="sub">A 1080×1350 template with locked top/bottom text zones, so your face stays clear in the center and the hook stays readable on any background. Cycle all 9 hooks, tweak text, switch the accent, and download a ready-to-post PNG.</p>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: STAGE + under-stage edit panels -->
+    <div class="leftcol">
+    <!-- STAGE -->
+    <div class="stage" id="stage" style="outline-offset: -6px;">
+      <div class="scaler" id="scaler">
+        <div class="poster lay-top" id="poster" style="--hook-size: 104px; --kick-size: 30px; transform: scale(0.638889); --img-tx: 0px; --img-ty: 0px; --img-scale: 1;">
+          <div class="placeholder" id="ph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.6"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            <span>UPLOAD YOUR PHOTO</span>
+          </div>
+          <img class="photo" id="photo" alt="" style="display:none">
+          <div class="dim" id="dim"></div>
+          <div class="scrim" id="scrim"></div>
+
+          <div class="zone" id="zoneText">
+            <div class="accentbar"></div>
+            <div class="p-kick" id="pKick">THE SHIFT TO AI SEARCH</div>
+            <div class="p-hook" id="pHook">Google <span class="hl">killed</span> the #1 spot.</div>
+          </div>
+
+          <div class="handle" id="handle"><span class="dot"></span><span id="handleText">@yourhandle</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- UNDER-STAGE PANELS -->
+    <div class="under" id="underStage"><div class="panel" id="panelType">
+        <h2>Type &amp; Size</h2>
+        <div class="rowlbl"><label style="margin:0">Hook size</label><span class="v" id="hookVal">104</span></div>
+        <input type="range" id="hookRange" min="40" max="180" value="104">
+        <div class="rowlbl" style="margin-top:14px"><label style="margin:0">Subtitle size</label><span class="v" id="kickVal">30</span></div>
+        <input type="range" id="kickRange" min="14" max="64" value="30">
+        <div class="hint">Drag the text block right on the preview to position it anywhere. Click the active layout button again to snap it back.</div>
+      </div><div class="panel" id="panelIcons">
+        <h2>Icons &amp; Shapes</h2>
+        <div class="hint" style="margin-top:0;margin-bottom:12px">Tap to add. Drag to move. Use the controls below to resize &amp; recolor the selected item.</div>
+        <label style="margin-top:0">Icons</label>
+        <div class="iconlib" id="iconLib"><button title="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></button><button title="wrench"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z"></path></svg></button><button title="hammer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"></path><path d="M17.6 6.4 14 10l-2-2 3.6-3.6a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L17.6 6.4z"></path></svg></button><button title="drill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h9v5H3zM12 8h4l4-3v9l-4-3h-4M5 12v4h3v-4"></path></svg></button><button title="hardhat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20v2H2zM4 17a8 8 0 0 1 16 0M10 5h4v4M9 9V6a1 1 0 0 1 1-1M15 9V6a1 1 0 0 0-1-1"></path></svg></button><button title="bolt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg></button><button title="pipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 8h4v12H4zM8 8h6a2 2 0 0 1 2 2v2h4M16 12v8h4v-8"></path></svg></button><button title="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7v3a2 2 0 0 0 2 2h1M19 7h2v4h-2M10 18h2v4h-2z"></path></svg></button><button title="ruler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 8-8 4 4-8 8zM11 9l3-3 4 4-3 3M13 3l8 8"></path></svg></button><button title="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg></button><button title="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"></path></svg></button><button title="robot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="2"></rect><path d="M12 4v4M8 13h.01M16 13h.01M9 19v2M15 19v2"></path></svg></button><button title="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"></path></svg></button><button title="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></button><button title="star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"></path></svg></button><button title="trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-8M15 7h6v6"></path></svg></button><button title="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg></button><button title="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3zM12 9v5M12 17h.01"></path></svg></button></div>
+        <button class="btn ghost" id="addStars" style="margin-top:10px">★ Add 5-star rating row</button>
+        <label>Abstract shapes</label>
+        <div class="iconlib" id="shapeLib"><button title="blob"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M52 8c14-3 32 4 38 18s-2 30-10 42-22 24-37 22S15 96 9 80 4 46 14 34 38 11 52 8z"></path></svg></button><button title="blob2"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M64 10c16 5 30 18 28 34s-18 22-26 36-12 14-28 10S8 110 8 86s6-30 14-44S48 5 64 10z"></path></svg></button><button title="circle"><svg viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="50" r="46"></circle></svg></button><button title="ring"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8"><circle cx="50" cy="50" r="42"></circle></svg></button><button title="dots"><svg viewBox="0 0 100 100" fill="currentColor"><g><circle cx="10" cy="10" r="4"></circle><circle cx="30" cy="10" r="4"></circle><circle cx="50" cy="10" r="4"></circle><circle cx="70" cy="10" r="4"></circle><circle cx="90" cy="10" r="4"></circle><circle cx="10" cy="30" r="4"></circle><circle cx="30" cy="30" r="4"></circle><circle cx="50" cy="30" r="4"></circle><circle cx="70" cy="30" r="4"></circle><circle cx="90" cy="30" r="4"></circle><circle cx="10" cy="50" r="4"></circle><circle cx="30" cy="50" r="4"></circle><circle cx="50" cy="50" r="4"></circle><circle cx="70" cy="50" r="4"></circle><circle cx="90" cy="50" r="4"></circle><circle cx="10" cy="70" r="4"></circle><circle cx="30" cy="70" r="4"></circle><circle cx="50" cy="70" r="4"></circle><circle cx="70" cy="70" r="4"></circle><circle cx="90" cy="70" r="4"></circle><circle cx="10" cy="90" r="4"></circle><circle cx="30" cy="90" r="4"></circle><circle cx="50" cy="90" r="4"></circle><circle cx="70" cy="90" r="4"></circle><circle cx="90" cy="90" r="4"></circle></g></svg></button><button title="grid"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><line x1="0" y1="0" x2="0" y2="100"></line><line x1="0" y1="0" x2="100" y2="0"></line><line x1="20" y1="0" x2="20" y2="100"></line><line x1="0" y1="20" x2="100" y2="20"></line><line x1="40" y1="0" x2="40" y2="100"></line><line x1="0" y1="40" x2="100" y2="40"></line><line x1="60" y1="0" x2="60" y2="100"></line><line x1="0" y1="60" x2="100" y2="60"></line><line x1="80" y1="0" x2="80" y2="100"></line><line x1="0" y1="80" x2="100" y2="80"></line><line x1="100" y1="0" x2="100" y2="100"></line><line x1="0" y1="100" x2="100" y2="100"></line></svg></button><button title="arc"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M10 90a40 40 0 0 1 80 0"></path></svg></button><button title="wave"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M2 30q12-18 24 0t24 0 24 0 24 0"></path><path d="M2 55q12-18 24 0t24 0 24 0 24 0"></path><path d="M2 80q12-18 24 0t24 0 24 0 24 0"></path></svg></button><button title="triangle"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 8 92 88H8z"></path></svg></button><button title="starburst"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 2 60 30 88 18 70 44 98 50 70 56 88 82 60 70 50 98 40 70 12 82 30 56 2 50 30 44 12 18 40 30z"></path></svg></button><button title="plus"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M42 8h16v34h34v16H58v34H42V58H8V42h34z"></path></svg></button><button title="slash"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><line x1="20" y1="80" x2="80" y2="20"></line><line x1="44" y1="80" x2="80" y2="44"></line></svg></button><button title="chevrons"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20 50 50 20 80M50 20 80 50 50 80"></path></svg></button><button title="halfcircle"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 4a46 46 0 0 1 0 92z"></path></svg></button><button title="scatter"><svg viewBox="0 0 100 100" fill="currentColor"><circle cx="18" cy="22" r="6"></circle><circle cx="74" cy="14" r="9"></circle><circle cx="50" cy="48" r="5"></circle><circle cx="86" cy="60" r="6"></circle><circle cx="30" cy="72" r="8"></circle><circle cx="64" cy="84" r="5"></circle></svg></button><button title="bars"><svg viewBox="0 0 100 100" fill="currentColor"><rect x="10" y="55" width="16" height="40"></rect><rect x="34" y="38" width="16" height="57"></rect><rect x="58" y="22" width="16" height="73"></rect><rect x="82" y="8" width="10" height="87"></rect></svg></button></div>
+        <div class="hint" style="margin-top:8px">Tip: add a big shape, fade it with a light color, and send it behind your text for a styled backdrop.</div>
+        <div id="iconCtl" style="display:none">
+          <div class="rowlbl" style="margin-top:16px"><label style="margin:0">Size</label><span class="v" id="icoSizeVal">160</span></div>
+          <input type="range" id="icoSize" min="48" max="1080" value="160">
+          <div class="rowlbl" style="margin-top:14px"><label style="margin:0">Opacity</label><span class="v" id="icoOpVal">100%</span></div>
+          <input type="range" id="icoOp" min="5" max="100" value="100">
+          <label>Color</label>
+          <div class="swatches" id="icoSwatches">
+            <div class="sw on" data-c="accent" style="background:var(--accent)"></div>
+            <div class="sw" data-c="#FFFFFF" style="background:#FFFFFF"></div>
+            <div class="sw" data-c="#0B0B0C" style="background:#0B0B0C;border:1px solid #444"></div>
+            <div class="sw" data-c="#FF5A3C" style="background:#FF5A3C"></div>
+            <div class="sw" data-c="#3AA0FF" style="background:#3AA0FF"></div>
+            <div class="sw" data-c="#FF49A0" style="background:#FF49A0"></div>
+            <div class="sw" data-c="#15E6A0" style="background:#15E6A0"></div>
+            <div class="sw" data-c="#FFE14D" style="background:#FFE14D"></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn ghost" id="icoBack">Send back</button>
+            <button class="btn ghost" id="icoDup">Duplicate</button>
+          </div>
+          <button class="btn ghost" id="icoDelete" style="margin-top:10px">Delete</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div>
+      <div class="panel">
+        <h2>Hook</h2>
+        <label>Hook set</label>
+        <div class="seg" id="setSeg">
+          <button data-set="GEO Core" class="on">GEO Core (9)</button>
+          <button data-set="Tradies">Tradies (20)</button>
+        </div>
+        <div class="nav" style="margin-top:14px">
+          <button class="navbtn" id="prev">‹</button>
+          <div class="count" id="count">01 / 09</div>
+          <button class="navbtn" id="next">›</button>
+        </div>
+        <label>Subtitle (kicker)</label>
+        <input type="text" id="inKick" value="THE SHIFT TO AI SEARCH">
+        <label>Hook</label>
+        <textarea id="inHook">Google killed the #1 spot.</textarea>
+        <label>Highlight word/phrase (in accent color)</label>
+        <input type="text" id="inHl" value="killed">
+        <div class="hint">Type the exact word(s) from the hook you want in the accent color. Leave blank for none.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Photo</h2>
+        <div class="upload-zone" id="dropzone">
+          <span id="dzText">Click to upload — or drag &amp; drop a photo</span>
+        </div>
+        <input type="file" id="file" accept="image/*">
+        <label>Format</label>
+        <div class="seg" id="ratioSeg">
+          <button data-ar="portrait" class="on">Portrait 4:5</button>
+          <button data-ar="square">Square 1:1</button>
+        </div>
+        <label>Text layout</label>
+        <div class="seg seg5" id="posSeg">
+          <button data-pos="top" class="on">Top</button>
+          <button data-pos="middle">Mid</button>
+          <button data-pos="bottom">Bottom</button>
+          <button data-pos="left">Left</button>
+          <button data-pos="right">Right</button>
+        </div>
+        <div class="hint">Top / Mid / Bottom = full-width band. Left / Right = text fills one side, your photo shows on the other.</div>
+        <div class="rowlbl" style="margin-top:16px"><label style="margin:0">Photo zoom</label><span class="v" id="zoomVal">100%</span></div>
+        <input type="range" id="zoomRange" min="100" max="260" value="100">
+        <div class="hint">Drag the photo itself to reposition it in the frame. Zoom in first if you need room to move.</div>
+        <div class="rowlbl" style="margin-top:16px"><label style="margin:0">Photo as backdrop</label><span class="v" id="dimVal">0%</span></div>
+        <input type="range" id="dimRange" min="0" max="90" value="0">
+        <div class="hint">Slide up to fade the photo back so the hook dominates. Great for text-first posts.</div>
+      </div>
+
+      
+
+      
+
+      <div class="panel">
+        <h2>Brand</h2>
+        <label>Handle</label>
+        <input type="text" id="inHandle" value="@yourhandle">
+        <label>Accent color</label>
+        <div class="swatches" id="swatches">
+          <div class="sw on" style="background:#D9FB3A" data-c="#D9FB3A"></div>
+          <div class="sw" style="background:#FF5A3C" data-c="#FF5A3C"></div>
+          <div class="sw" style="background:#3AA0FF" data-c="#3AA0FF"></div>
+          <div class="sw" style="background:#FF49A0" data-c="#FF49A0"></div>
+          <div class="sw" style="background:#15E6A0" data-c="#15E6A0"></div>
+          <div class="sw" style="background:#FFFFFF" data-c="#FFFFFF"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <button class="btn primary" id="download">↓ Download PNG (1080×1350)</button>
+        <div style="height:10px"></div>
+        <button class="btn ghost" id="reset">Reset text to preset</button>
+        <div class="tipbar" id="tip">TIP: capture once with empty space top AND bottom — then you can place text either way.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HOOK_SETS = {
+  "GEO Core": [
+    {kick:"THE SHIFT TO AI SEARCH", hook:"Google killed the #1 spot.", hl:"killed"},
+    {kick:"WELCOME TO ZERO-CLICK", hook:"Nobody's clicking your links.", hl:"Nobody's"},
+    {kick:"MEET GENERATIVE ENGINE OPTIMIZATION", hook:"SEO had a baby: GEO.", hl:"GEO"},
+    {kick:"AI ANSWERS ABOVE YOU", hook:"Ranking #1 is the new page 2.", hl:"page 2"},
+    {kick:"AND YOU DON'T", hook:"Why your competitor gets cited.", hl:"cited"},
+    {kick:"GIVE AI SOMETHING CONCRETE", hook:"Stats get cited. Opinions get scrolled.", hl:"Stats"},
+    {kick:"REFRAME YOUR WHOLE STRATEGY", hook:"Stop ranking. Become the answer.", hl:"the answer"},
+    {kick:"MINDSHARE IS THE NEW CURRENCY", hook:"Cited but no click — worth it?", hl:"worth it?"},
+    {kick:"IT'S A CONVERSATION", hook:"The future isn't a search bar.", hl:"isn't"},
+  ],
+  "Tradies": [
+    {kick:"WERE YOU THE ANSWER?", hook:"Your next customer just asked AI for a plumber.", hl:"AI"},
+    {kick:"AI IS THE NEW REFERRAL", hook:"Stop relying on word of mouth.", hl:"Stop"},
+    {kick:"AI IS", hook:"Google's not sending you jobs anymore.", hl:"jobs"},
+    {kick:"MOST TRADIES ARE", hook:"Is your trade invisible to ChatGPT?", hl:"invisible"},
+    {kick:"GET FOUND FOR FREE", hook:"Stop paying for leads you don't own.", hl:"Stop"},
+    {kick:"IT WASN'T YOU IT FOUND", hook:"Someone typed 'best sparkie near me' into AI today.", hl:"AI"},
+    {kick:"AND YOU'RE NOT", hook:"Your competitor's getting recommended by AI.", hl:"recommended"},
+    {kick:"HERE'S WHY THE JOBS DRIED UP", hook:"Tools down. Phone quiet?", hl:"Phone quiet?"},
+    {kick:"YOU SHOULD PROBABLY CHECK", hook:"What does AI say when someone asks for your trade?", hl:"AI"},
+    {kick:"SHOW UP FIRST", hook:"Stop letting AI hand your jobs to the next guy.", hl:"Stop"},
+    {kick:"ARE YOU EVEN LISTED?", hook:"AI is the new Yellow Pages.", hl:"AI"},
+    {kick:"AI SEARCH CHANGED THE GAME", hook:"Stop guessing where your leads come from.", hl:"Stop"},
+    {kick:"HERE'S WHY", hook:"Quoted by AI beats #1 on Google.", hl:"AI"},
+    {kick:"FIX THAT", hook:"Your reviews are great. AI still can't find you.", hl:"can't find you"},
+    {kick:"THEY ASK AI", hook:"Nobody Googles 'plumber' anymore.", hl:"Nobody"},
+    {kick:"BUILD ONE IT QUOTES", hook:"Stop building a website AI ignores.", hl:"Stop"},
+    {kick:"THEY'RE THE MOST FOUND", hook:"The tradies winning aren't the cheapest.", hl:"winning"},
+    {kick:"BE HONEST", hook:"Would AI recommend your business?", hl:"AI"},
+    {kick:"GET CITED BY AI", hook:"Stop being the best-kept secret in town.", hl:"Stop"},
+    {kick:"MAKE SURE IT'S YOU", hook:"One question to AI decides who gets the job.", hl:"who gets the job"},
+  ],
+};
+let setName = "GEO Core";
+let HOOKS = HOOK_SETS[setName];
+const TIPS = [
+  "TIP: capture once with empty space top AND bottom — then you can place text either way.",
+  "TIP: keep ONE accent color across all 9. Recognition beats variety.",
+  "TIP: shoot a little wider than you think; the scrim eats ~45% top & bottom.",
+  "TIP: same font + same layout on every slide = instantly recognizable in feed.",
+];
+
+let idx = 0, pos = "top", accent = "#D9FB3A", ratio = "portrait";
+let imgTX = 0, imgTY = 0, imgScale = 1; // photo translate (poster px) and zoom
+const DIMS = { portrait:{w:1080,h:1350,ar:"1080/1350"}, square:{w:1080,h:1080,ar:"1080/1080"} };
+const $ = id => document.getElementById(id);
+
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+function renderHook(){
+  const hook = $('inHook').value, hl = $('inHl').value.trim();
+  let html = esc(hook);
+  if(hl){
+    const safe = hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    html = html.replace(new RegExp('('+safe.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+')'),'<span class="hl">$1</span>');
+  }
+  $('pHook').innerHTML = html;
+  $('pKick').textContent = $('inKick').value;
+}
+function syncFromInputs(){ renderHook(); }
+function load(i){
+  idx = (i+HOOKS.length)%HOOKS.length;
+  const h = HOOKS[idx];
+  $('inKick').value=h.kick; $('inHook').value=h.hook; $('inHl').value=h.hl;
+  $('count').textContent = String(idx+1).padStart(2,'0')+" / "+String(HOOKS.length).padStart(2,'0');
+  $('tip').textContent = TIPS[idx % TIPS.length];
+  renderHook();
+}
+function loadSet(name){
+  setName=name; HOOKS=HOOK_SETS[name];
+  [...$('setSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.set===name));
+  load(0);
+}
+function setPos(p){
+  pos=p;
+  const zone=$('zoneText');
+  // clear any free-drag overrides so the preset can position it again
+  ['left','top','right','bottom','transform','width'].forEach(k=>zone.style[k]='');
+  ['left','top','right','bottom'].forEach(k=>$('handle').style[k]='');
+  const lays=['lay-top','lay-middle','lay-bottom','lay-left','lay-right'];
+  const poster=$('poster');
+  lays.forEach(c=>poster.classList.remove(c));
+  poster.classList.add('lay-'+p);
+  [...$('posSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pos===p));
+  // narrower side columns start smaller
+  const side = (p==='left'||p==='right');
+  $('hookRange').value = side ? 80 : 104;
+  $('kickRange').value = 30;
+  applyType();
+}
+function applyType(){
+  const h=$('hookRange').value, k=$('kickRange').value;
+  const poster=$('poster');
+  poster.style.setProperty('--hook-size',h+'px');
+  poster.style.setProperty('--kick-size',k+'px');
+  $('hookVal').textContent=h; $('kickVal').textContent=k;
+}
+function applyImg(){
+  const poster=$('poster');
+  poster.style.setProperty('--img-tx',imgTX+'px');
+  poster.style.setProperty('--img-ty',imgTY+'px');
+  poster.style.setProperty('--img-scale',imgScale);
+  $('zoomVal').textContent=Math.round(imgScale*100)+'%';
+  $('zoomRange').value=Math.round(imgScale*100);
+}
+function setAccent(c){
+  accent=c; document.documentElement.style.setProperty('--accent',c);
+  [...$('swatches').children].forEach(s=>s.classList.toggle('on',s.dataset.c===c));
+  // refresh any icons that follow the accent color
+  document.querySelectorAll('.ico').forEach(el=>{ if(el.dataset.color==='accent') el.style.color=c; });
+}
+
+function setRatio(r){
+  ratio=r; const d=DIMS[r];
+  document.documentElement.style.setProperty('--ar',d.ar);
+  document.documentElement.style.setProperty('--ph',d.h+'px');
+  [...$('ratioSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.ar===r));
+  $('download').textContent='↓ Download PNG ('+d.w+'×'+d.h+')';
+  fit();
+}
+
+// scale poster to fit stage
+function fit(){
+  const stage=$('stage'); const s=stage.clientWidth/1080;
+  $('poster').style.transform='scale('+s+')';
+}
+window.addEventListener('resize',fit);
+
+// events
+$('prev').onclick=()=>load(idx-1);
+$('next').onclick=()=>load(idx+1);
+[...$('setSeg').children].forEach(b=>b.onclick=()=>loadSet(b.dataset.set));
+['inKick','inHook','inHl'].forEach(id=>$(id).addEventListener('input',syncFromInputs));
+$('inHandle').addEventListener('input',e=>$('handleText').textContent=e.target.value||'@yourhandle');
+[...$('posSeg').children].forEach(b=>b.onclick=()=>setPos(b.dataset.pos));
+$('hookRange').addEventListener('input',applyType);
+$('kickRange').addEventListener('input',applyType);
+
+// --- free drag-to-position ---
+(function(){
+  const zone=$('zoneText'), poster=$('poster');
+  let dragging=false, sx=0, sy=0, startL=0, startT=0;
+  const sc=()=>$('stage').clientWidth/1080;
+  zone.addEventListener('pointerdown',e=>{
+    dragging=true; $('stage').classList.add('dragging');
+    try{zone.setPointerCapture(e.pointerId);}catch(_){}
+    const s=sc(), pr=poster.getBoundingClientRect(), zr=zone.getBoundingClientRect();
+    startL=(zr.left-pr.left)/s; startT=(zr.top-pr.top)/s; sx=e.clientX; sy=e.clientY;
+    // pin current size/position so it stops following the layout rules
+    zone.style.width=(zr.width/s)+'px'; zone.style.right='auto'; zone.style.bottom='auto'; zone.style.transform='none';
+    zone.style.left=startL+'px'; zone.style.top=startT+'px';
+    e.preventDefault();
+  });
+  zone.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const s=sc(), ph=DIMS[ratio].h;
+    let nl=startL+(e.clientX-sx)/s, nt=startT+(e.clientY-sy)/s;
+    nl=Math.max(-60,Math.min(nl,1080-80));
+    nt=Math.max(-60,Math.min(nt,ph-80));
+    zone.style.left=nl+'px'; zone.style.top=nt+'px';
+  });
+  const end=()=>{ if(dragging){dragging=false; $('stage').classList.remove('dragging');} };
+  zone.addEventListener('pointerup',end);
+  zone.addEventListener('pointercancel',end);
+})();
+
+// --- zoom slider ---
+$('zoomRange').addEventListener('input',e=>{ imgScale=e.target.value/100; applyImg(); });
+// --- backdrop dim slider ---
+$('dimRange').addEventListener('input',e=>{
+  $('poster').style.setProperty('--dim',e.target.value/100);
+  $('dimVal').textContent=e.target.value+'%';
+});
+
+// --- drag the handle freely ---
+(function(){
+  const handle=$('handle'), poster=$('poster');
+  let dragging=false, sx=0, sy=0, startL=0, startT=0;
+  const sc=()=>$('stage').clientWidth/1080;
+  handle.addEventListener('pointerdown',e=>{
+    dragging=true; $('stage').classList.add('dragging');
+    try{handle.setPointerCapture(e.pointerId);}catch(_){}
+    const s=sc(), pr=poster.getBoundingClientRect(), hr=handle.getBoundingClientRect();
+    startL=(hr.left-pr.left)/s; startT=(hr.top-pr.top)/s; sx=e.clientX; sy=e.clientY;
+    handle.style.right='auto'; handle.style.bottom='auto';
+    handle.style.left=startL+'px'; handle.style.top=startT+'px';
+    e.preventDefault(); e.stopPropagation();
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const s=sc(), ph=DIMS[ratio].h;
+    let nl=startL+(e.clientX-sx)/s, nt=startT+(e.clientY-sy)/s;
+    nl=Math.max(0,Math.min(nl,1080-40)); nt=Math.max(0,Math.min(nt,ph-40));
+    handle.style.left=nl+'px'; handle.style.top=nt+'px';
+  });
+  const end=()=>{ if(dragging){dragging=false; $('stage').classList.remove('dragging');} };
+  handle.addEventListener('pointerup',end);
+  handle.addEventListener('pointercancel',end);
+})();
+
+// --- pan the photo within the frame ---
+(function(){
+  const poster=$('poster'); let dragging=false, sx=0, sy=0, sX=0, sY=0;
+  const sc=()=>$('stage').clientWidth/1080;
+  poster.addEventListener('pointerdown',e=>{
+    // ignore if grabbing the text zone or handle (they handle their own drag)
+    if(e.target.closest('.zone')||e.target.closest('.handle')) return;
+    if($('photo').style.display==='none') return;
+    dragging=true; $('stage').classList.add('dragging');
+    sx=e.clientX; sy=e.clientY; sX=imgTX; sY=imgTY;
+    e.preventDefault();
+  });
+  poster.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const s=sc();
+    imgTX = sX + (e.clientX-sx)/s;
+    imgTY = sY + (e.clientY-sy)/s;
+    applyImg();
+  });
+  const end=()=>{ if(dragging){dragging=false; $('stage').classList.remove('dragging');} };
+  poster.addEventListener('pointerup',end);
+  poster.addEventListener('pointercancel',end);
+})();
+[...$('ratioSeg').children].forEach(b=>b.onclick=()=>setRatio(b.dataset.ar));
+[...$('swatches').children].forEach(s=>s.onclick=()=>setAccent(s.dataset.c));
+$('reset').onclick=()=>load(idx);
+$('dropzone').onclick=()=>$('file').click();
+function loadPhotoFile(f){
+  if(!f || !f.type.startsWith('image/')) return;
+  const r=new FileReader();
+  r.onload=ev=>{ const img=$('photo'); img.src=ev.target.result; img.style.display='block'; $('ph').style.display='none'; $('dzText').textContent='✓ Photo loaded — click to change'; imgTX=0;imgTY=0;imgScale=1; applyImg(); };
+  r.readAsDataURL(f);
+}
+$('file').onchange=e=>loadPhotoFile(e.target.files[0]);
+
+// --- drag & drop image onto dropzone or the canvas ---
+(function(){
+  const targets=[$('dropzone'),$('stage')];
+  ['dragenter','dragover'].forEach(ev=>targets.forEach(t=>t.addEventListener(ev,e=>{
+    e.preventDefault(); e.stopPropagation(); t.style.outline='2px dashed var(--accent)'; t.style.outlineOffset='-6px';
+  })));
+  ['dragleave','drop'].forEach(ev=>targets.forEach(t=>t.addEventListener(ev,e=>{
+    e.preventDefault(); e.stopPropagation(); t.style.outline='';
+  })));
+  targets.forEach(t=>t.addEventListener('drop',e=>{
+    const f=e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadPhotoFile(f);
+  }));
+})();
+$('download').onclick=()=>{
+  const btn=$('download'); const orig=btn.textContent; btn.textContent='Rendering…';
+  const wasSel=selIco; selectIcon(null); // hide selection outline + resize handle
+  const d=DIMS[ratio];
+  const poster=$('poster'); const prev=poster.style.transform; poster.style.transform='none';
+  html2canvas(poster,{width:d.w,height:d.h,scale:1,backgroundColor:null,useCORS:true}).then(canvas=>{
+    poster.style.transform=prev;
+    const a=document.createElement('a');
+    a.download='geo-hook-'+ratio+'-'+String(idx+1).padStart(2,'0')+'.png';
+    a.href=canvas.toDataURL('image/png'); a.click();
+    btn.textContent=orig;
+    if(wasSel) selectIcon(wasSel);
+  }).catch(err=>{ poster.style.transform=prev; btn.textContent=orig; if(wasSel) selectIcon(wasSel); alert('Render failed: '+err.message); });
+};
+
+// ===== ICONS =====
+// stroke-based SVGs (use currentColor) so they recolor cleanly. viewBox 0 0 24 24.
+const ICONS = {
+  spark:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  wrench:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg>',
+  hammer:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 6.4 14 10l-2-2 3.6-3.6a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L17.6 6.4z"/></svg>',
+  drill:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h9v5H3zM12 8h4l4-3v9l-4-3h-4M5 12v4h3v-4"/></svg>',
+  hardhat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20v2H2zM4 17a8 8 0 0 1 16 0M10 5h4v4M9 9V6a1 1 0 0 1 1-1M15 9V6a1 1 0 0 0-1-1"/></svg>',
+  bolt:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',
+  pipe:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 8h4v12H4zM8 8h6a2 2 0 0 1 2 2v2h4M16 12v8h4v-8"/></svg>',
+  paint:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7v3a2 2 0 0 0 2 2h1M19 7h2v4h-2M10 18h2v4h-2z"/></svg>',
+  ruler:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 8-8 4 4-8 8zM11 9l3-3 4 4-3 3M13 3l8 8"/></svg>',
+  search:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  chat:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>',
+  robot:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 4v4M8 13h.01M16 13h.01M9 19v2M15 19v2"/></svg>',
+  phone:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  pin:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  star:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',
+  trend:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-8M15 7h6v6"/></svg>',
+  check:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  alert:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3zM12 9v5M12 17h.01"/></svg>',
+};
+// Abstract decorative shapes. Mix of fill and stroke, all using currentColor so they recolor.
+const SHAPES = {
+  blob:    '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M52 8c14-3 32 4 38 18s-2 30-10 42-22 24-37 22S15 96 9 80 4 46 14 34 38 11 52 8z"/></svg>',
+  blob2:   '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M64 10c16 5 30 18 28 34s-18 22-26 36-12 14-28 10S8 110 8 86s6-30 14-44S48 5 64 10z"/></svg>',
+  circle:  '<svg viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="50" r="46"/></svg>',
+  ring:    '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8"><circle cx="50" cy="50" r="42"/></svg>',
+  dots:    '<svg viewBox="0 0 100 100" fill="currentColor"><g>'+[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>`<circle cx="${10+c*20}" cy="${10+r*20}" r="4"/>`).join('')).join('')+'</g></svg>',
+  grid:    '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">'+[0,1,2,3,4,5].map(i=>`<line x1="${i*20}" y1="0" x2="${i*20}" y2="100"/><line x1="0" y1="${i*20}" x2="100" y2="${i*20}"/>`).join('')+'</svg>',
+  arc:     '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M10 90a40 40 0 0 1 80 0"/></svg>',
+  wave:    '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M2 30q12-18 24 0t24 0 24 0 24 0"/><path d="M2 55q12-18 24 0t24 0 24 0 24 0"/><path d="M2 80q12-18 24 0t24 0 24 0 24 0"/></svg>',
+  triangle:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 8 92 88H8z"/></svg>',
+  starburst:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 2 60 30 88 18 70 44 98 50 70 56 88 82 60 70 50 98 40 70 12 82 30 56 2 50 30 44 12 18 40 30z"/></svg>',
+  plus:    '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M42 8h16v34h34v16H58v34H42V58H8V42h34z"/></svg>',
+  slash:   '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><line x1="20" y1="80" x2="80" y2="20"/><line x1="44" y1="80" x2="80" y2="44"/></svg>',
+  chevrons:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20 50 50 20 80M50 20 80 50 50 80"/></svg>',
+  halfcircle:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 4a46 46 0 0 1 0 92z"/></svg>',
+  scatter: '<svg viewBox="0 0 100 100" fill="currentColor"><circle cx="18" cy="22" r="6"/><circle cx="74" cy="14" r="9"/><circle cx="50" cy="48" r="5"/><circle cx="86" cy="60" r="6"/><circle cx="30" cy="72" r="8"/><circle cx="64" cy="84" r="5"/></svg>',
+  bars:    '<svg viewBox="0 0 100 100" fill="currentColor"><rect x="10" y="55" width="16" height="40"/><rect x="34" y="38" width="16" height="57"/><rect x="58" y="22" width="16" height="73"/><rect x="82" y="8" width="10" height="87"/></svg>',
+};
+const GRAPHICS = Object.assign({}, ICONS, SHAPES);
+
+let selIco=null;
+const posterEl=$('poster');
+
+function buildIconLib(){
+  const lib=$('iconLib');
+  Object.keys(ICONS).forEach(name=>{
+    const b=document.createElement('button');
+    b.innerHTML=ICONS[name]; b.title=name;
+    b.onclick=()=>addIcon(name);
+    lib.appendChild(b);
+  });
+  const slib=$('shapeLib');
+  Object.keys(SHAPES).forEach(name=>{
+    const b=document.createElement('button');
+    b.innerHTML=SHAPES[name]; b.title=name;
+    b.onclick=()=>addIcon(name);
+    slib.appendChild(b);
+  });
+}
+function colorVal(c){ return c==='accent' ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() : c; }
+
+function addIcon(name,opts){
+  opts=opts||{};
+  const el=document.createElement('div');
+  const color=opts.color||'accent';
+  el.className='ico'; el.dataset.color=color; el.dataset.name=name;
+  const size=opts.size||160;
+  el.style.width=size+'px'; el.style.height=size+'px';
+  el.style.left=(opts.left!=null?opts.left:540-size/2)+'px';
+  el.style.top=(opts.top!=null?opts.top:DIMS[ratio].h/2-size/2)+'px';
+  el.style.color=colorVal(color);
+  el.innerHTML=GRAPHICS[name]+'<div class="rh"></div>';
+  posterEl.appendChild(el);
+  wireIcon(el);
+  if(!opts.silent) selectIcon(el);
+  return el;
+}
+function selectIcon(el){
+  if(selIco) selIco.classList.remove('sel');
+  selIco=el;
+  if(!el){ $('iconCtl').style.display='none'; return; }
+  el.classList.add('sel');
+  $('iconCtl').style.display='block';
+  $('icoSize').value=parseInt(el.style.width);
+  $('icoSizeVal').textContent=parseInt(el.style.width);
+  const c=el.dataset.color;
+  [...$('icoSwatches').children].forEach(s=>s.classList.toggle('on',s.dataset.c===c));
+  const op=el.style.opacity===''?100:Math.round(parseFloat(el.style.opacity)*100);
+  $('icoOp').value=op; $('icoOpVal').textContent=op+'%';
+}
+function wireIcon(el){
+  const sc=()=>$('stage').clientWidth/1080;
+  let mode=null, sx=0, sy=0, sL=0, sT=0, sW=0;
+  el.addEventListener('pointerdown',e=>{
+    selectIcon(el);
+    mode = e.target.classList.contains('rh') ? 'resize' : 'move';
+    const s=sc(), pr=posterEl.getBoundingClientRect(), er=el.getBoundingClientRect();
+    sL=(er.left-pr.left)/s; sT=(er.top-pr.top)/s; sW=er.width/s; sx=e.clientX; sy=e.clientY;
+    $('stage').classList.add('dragging');
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault(); e.stopPropagation();
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!mode)return; const s=sc();
+    if(mode==='move'){
+      el.style.left=(sL+(e.clientX-sx)/s)+'px';
+      el.style.top=(sT+(e.clientY-sy)/s)+'px';
+    }else{
+      let nw=Math.max(40, sW+(e.clientX-sx)/s);
+      el.style.width=nw+'px'; el.style.height=nw+'px';
+      $('icoSize').value=Math.round(nw); $('icoSizeVal').textContent=Math.round(nw);
+    }
+  });
+  const end=()=>{ if(mode){mode=null; $('stage').classList.remove('dragging');} };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+}
+// icon controls
+$('icoSize').addEventListener('input',e=>{
+  if(!selIco)return; const v=e.target.value;
+  selIco.style.width=v+'px'; selIco.style.height=v+'px'; $('icoSizeVal').textContent=v;
+});
+$('icoOp').addEventListener('input',e=>{
+  if(!selIco)return; const v=e.target.value;
+  selIco.style.opacity=v/100; $('icoOpVal').textContent=v+'%';
+});
+[...$('icoSwatches').children].forEach(s=>s.onclick=()=>{
+  if(!selIco)return; const c=s.dataset.c;
+  selIco.dataset.color=c; selIco.style.color=colorVal(c);
+  [...$('icoSwatches').children].forEach(x=>x.classList.toggle('on',x===s));
+});
+$('icoDelete').onclick=()=>{ if(selIco){ selIco.remove(); selectIcon(null);} };
+$('icoDup').onclick=()=>{
+  if(!selIco)return;
+  const w=parseInt(selIco.style.width), l=parseInt(selIco.style.left), t=parseInt(selIco.style.top);
+  const clone=addIcon(selIco.dataset.name,{size:w,left:l+24,top:t+24,color:selIco.dataset.color});
+  if(selIco.style.opacity) clone.style.opacity=selIco.style.opacity;
+  selectIcon(clone);
+};
+$('icoBack').onclick=()=>{
+  // move the selected item to sit just behind the text zone (above photo & scrim)
+  if(!selIco)return;
+  posterEl.insertBefore(selIco, $('zoneText'));
+};
+$('addStars').onclick=()=>{
+  const size=120, gap=size*1.05, total=5;
+  const startL=540-(total*gap-(gap-size))/2;
+  const top=DIMS[ratio].h/2-size/2;
+  let last=null;
+  for(let i=0;i<total;i++){
+    last=addIcon('star',{size,left:startL+i*gap,top,silent:true});
+  }
+  selectIcon(last);
+};
+// click empty canvas to deselect
+posterEl.addEventListener('pointerdown',e=>{ if(e.target===posterEl||e.target.id==='photo'||e.target.id==='scrim'||e.target.id==='dim'){ selectIcon(null);} });
+buildIconLib();
+
+// relocate frequently-used edit panels to sit directly under the preview
+(function(){
+  const under=$('underStage');
+  under.appendChild($('panelType'));
+  under.appendChild($('panelIcons'));
+})();
+
+// delete selected icon/shape with Backspace or Delete
+window.addEventListener('keydown',e=>{
+  const t=e.target, tag=(t.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||t.isContentEditable) return; // don't hijack typing
+  if((e.key==='Backspace'||e.key==='Delete') && selIco){
+    e.preventDefault();
+    selIco.remove(); selectIcon(null);
+  }
+});
+
+// init
+load(0); setPos('top'); setAccent('#D9FB3A'); setRatio('portrait'); applyImg();
+requestAnimationFrame(fit); setTimeout(fit,300);
+</script>
+
+
+</body></html>
