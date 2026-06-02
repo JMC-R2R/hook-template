@@ -629,14 +629,14 @@ let selIco=null;
 const posterEl=$('poster');
 
 function buildIconLib(){
-  const lib=$('iconLib');
+  const lib=$('iconLib'); lib.innerHTML='';
   Object.keys(ICONS).forEach(name=>{
     const b=document.createElement('button');
     b.innerHTML=ICONS[name]; b.title=name;
     b.onclick=()=>addIcon(name);
     lib.appendChild(b);
   });
-  const slib=$('shapeLib');
+  const slib=$('shapeLib'); slib.innerHTML='';
   Object.keys(SHAPES).forEach(name=>{
     const b=document.createElement('button');
     b.innerHTML=SHAPES[name]; b.title=name;
